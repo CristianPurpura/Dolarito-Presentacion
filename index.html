@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dolarito | Proyecto digital de billetera y transacciones</title>
+  <meta name="description" content="Página independiente de presentación del proyecto Dolarito: tecnologías, propósito, mejoras y datos clave." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08111f;
+      --bg-2: #0f172a;
+      --card: rgba(13, 21, 36, 0.76);
+      --card-strong: rgba(18, 27, 45, 0.92);
+      --text: #e5eefc;
+      --muted: #9fb1cb;
+      --line: rgba(159, 177, 203, 0.18);
+      --accent: #7cddff;
+      --accent-2: #8b5cf6;
+      --accent-3: #00d4a6;
+      --warn: #ffcc66;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(124, 221, 255, 0.17), transparent 25%),
+        radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.18), transparent 23%),
+        radial-gradient(circle at 80% 85%, rgba(0, 212, 166, 0.14), transparent 25%),
+        linear-gradient(135deg, #050b15 0%, #09111f 40%, #0c1628 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      position: relative;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent 85%);
+    }
+
+    .blobs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(20px);
+      opacity: 0.42;
+      animation: float 12s ease-in-out infinite;
+    }
+
+    .blob.one {
+      width: 260px;
+      height: 260px;
+      left: -60px;
+      top: 130px;
+      background: radial-gradient(circle, rgba(124, 221, 255, 0.95), rgba(124, 221, 255, 0));
+    }
+
+    .blob.two {
+      width: 320px;
+      height: 320px;
+      right: -90px;
+      top: 240px;
+      animation-delay: -2s;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.9), rgba(139, 92, 246, 0));
+    }
+
+    .blob.three {
+      width: 240px;
+      height: 240px;
+      right: 18%;
+      bottom: -120px;
+      animation-delay: -4s;
+      background: radial-gradient(circle, rgba(0, 212, 166, 0.88), rgba(0, 212, 166, 0));
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -20px, 0) scale(1.05); }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -8px -24px 0;
+      padding: 14px 24px;
+      backdrop-filter: blur(18px);
+      background: rgba(5, 11, 21, 0.72);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(124, 221, 255, 0.22), rgba(139, 92, 246, 0.22));
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: var(--shadow);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1rem;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .nav a {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      transition: 180ms ease;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+      border-color: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: stretch;
+      padding: 44px 0 18px;
+    }
+
+    .hero-card,
+    .panel,
+    .metric,
+    .section-card,
+    .timeline-item {
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      padding: 34px;
+      min-height: 520px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(124, 221, 255, 0.1);
+      color: #c6f1ff;
+      border: 1px solid rgba(124, 221, 255, 0.2);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-3);
+      box-shadow: 0 0 0 6px rgba(0, 212, 166, 0.18);
+    }
+
+    h1, h2, h3 {
+      font-family: "Space Grotesk", Inter, sans-serif;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.9rem, 6vw, 5.6rem);
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+      max-width: 10ch;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #ffffff 10%, #7cddff 42%, #8b5cf6 75%, #00d4a6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-copy {
+      max-width: 62ch;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7cddff, #8b5cf6);
+      color: #04101d;
+      box-shadow: 0 16px 40px rgba(124, 221, 255, 0.24);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.12);
+    }
+
+    .hero-meta {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.92rem;
+    }
+
+    .meta-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      box-shadow: 0 0 0 6px rgba(124, 221, 255, 0.12);
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      border-radius: 24px;
+      padding: 22px;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title h3 {
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+
+    .panel-title p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-list li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .feature-list li:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .icon-chip {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(124, 221, 255, 0.12);
+      color: #c8f4ff;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .feature-list strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .feature-list span {
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .metric {
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 128px;
+    }
+
+    .metric-value {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      margin-top: 8px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .section {
+      padding: 18px 0 24px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin: 34px 0 18px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      letter-spacing: -0.04em;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      margin: 0;
+      max-width: 62ch;
+      line-height: 1.6;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .section-card {
+      border-radius: 24px;
+      padding: 22px;
+      min-height: 100%;
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .tag {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 0.88rem;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stack-item {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .stack-item:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .stack-bullet {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      margin-top: 2px;
+      background: linear-gradient(135deg, #7cddff, #00d4a6);
+      box-shadow: 0 0 0 5px rgba(124, 221, 255, 0.12);
+    }
+
+    .stack-item strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stack-item p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.95rem;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 16px;
+      padding-left: 8px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(124, 221, 255, 0.85), rgba(139, 92, 246, 0.65), rgba(0, 212, 166, 0.75));
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-left: 34px;
+      border-radius: 20px;
+      padding: 18px 18px 18px 20px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -42px;
+      top: 24px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 8px rgba(124, 221, 255, 0.14);
+    }
+
+    .timeline-item h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .timeline-item p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: #d7e6fa;
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+    }
+
+    .footer-cta {
+      margin: 28px 0 18px;
+      padding: 24px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(124, 221, 255, 0.16), rgba(139, 92, 246, 0.14), rgba(0, 212, 166, 0.12));
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .footer-cta p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 60ch;
+      line-height: 1.6;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 16px 0 8px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 700ms ease, transform 700ms ease;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card {
+        min-height: auto;
+      }
+
+      .span-4, .span-5, .span-6, .span-7, .span-12 {
+        grid-column: span 12;
+      }
+
+      .section-head,
+      .footer-cta,
+      .topbar-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav {
+        justify-content: flex-start;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .wrap {
+        padding: 18px;
+      }
+
+      .topbar {
+        margin: -8px -18px 0;
+        padding: 14px 18px;
+      }
+
+      h1 {
+        font-size: clamp(2.4rem, 14vw, 4rem);
+      }
+
+      .hero-card,
+      .panel,
+      .section-card,
+      .metric,
+      .timeline-item,
+      .footer-cta {
+        border-radius: 20px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        gap: 8px;
+      }
+
+      .nav a {
+        padding: 9px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  <div class="blobs" aria-hidden="true">
+    <div class="blob one"></div>
+    <div class="blob two"></div>
+    <div class="blob three"></div>
+  </div>
+
+  <div class="wrap" id="top">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">D</div>
+          <div>
+            <div>Dolarito</div>
+            <div style="color: var(--muted); font-size: 0.88rem; font-weight: 500;">Presentación del proyecto</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#proyecto">Proyecto</a>
+          <a href="#tecnologias">Tecnologías</a>
+          <a href="#mejoras">Mejoras</a>
+          <a href="#cronologia">Cronología</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <article class="hero-card reveal">
+          <div class="eyebrow">Proyecto digital de billetera, cambio y transacciones</div>
+          <h1><span class="gradient-text">Dolarito</span> convierte una necesidad financiera en una experiencia clara y moderna.</h1>
+          <p class="hero-copy">
+            Esta página resume el propósito del sistema, la arquitectura tecnológica que lo sostiene y las mejoras que se están incorporando.
+            Dolarito centraliza operaciones de saldo, autenticación, conversiones y transacciones entre pesos argentinos y dólares con una interfaz simple,
+            segura y preparada para crecer.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#proyecto">Explorar proyecto</a>
+            <a class="btn btn-secondary" href="#tecnologias">Ver tecnologías</a>
+          </div>
+          <div class="hero-meta">
+            <span class="meta-pill"><span class="meta-dot"></span> Frontend moderno con Vue 3</span>
+            <span class="meta-pill"><span class="meta-dot"></span> Backend .NET con JWT y servicios</span>
+            <span class="meta-pill"><span class="meta-dot"></span> Diseño pensado para escritorio y móvil</span>
+          </div>
+        </article>
+
+        <aside class="side-stack">
+          <section class="panel reveal">
+            <div class="panel-title">
+              <div>
+                <h3>Qué resuelve</h3>
+                <p>Control de cuentas, transacciones y conversión de moneda desde un solo punto.</p>
+              </div>
+            </div>
+            <ul class="feature-list">
+              <li>
+                <span class="icon-chip">01</span>
+                <div>
+                  <strong>Gestión de saldo</strong>
+                  <span>Administra montos en ARS y USD con actualización visual rápida.</span>
+                </div>
+              </li>
+              <li>
+                <span class="icon-chip">02</span>
+                <div>
+                  <strong>Operaciones seguras</strong>
+                  <span>Autenticación con JWT, refresh token y protección de rutas.</span>
+                </div>
+              </li>
+              <li>
+                <span class="icon-chip">03</span>
+                <div>
+                  <strong>Flujos claros</strong>
+                  <span>Depósitos, retiros, transferencias y cambios de moneda guiados.</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="stats-grid reveal">
+            <div class="metric">
+              <div class="chip">Cobertura funcional</div>
+              <div class="metric-value" data-count="6">0</div>
+              <div class="metric-label">Módulos principales visibles en el producto: autenticación, usuarios, billetera, transacciones, cambio y soporte.</div>
+            </div>
+            <div class="metric">
+              <div class="chip">Seguridad</div>
+              <div class="metric-value" data-count="100">0</div>
+              <div class="metric-label">Rate limiting aplicado en la API para controlar el tráfico y mejorar la estabilidad.</div>
+            </div>
+            <div class="metric">
+              <div class="chip">Stack front</div>
+              <div class="metric-value" data-count="5">0</div>
+              <div class="metric-label">Vue 3, TypeScript, Pinia, Vue Router y Tailwind en el frontend de referencia.</div>
+            </div>
+            <div class="metric">
+              <div class="chip">Stack back</div>
+              <div class="metric-value" data-count="7">0</div>
+              <div class="metric-label">ASP.NET Core, Entity Framework, JWT, SQL Server, Swagger, CORS y servicios desacoplados.</div>
+            </div>
+          </section>
+        </aside>
+      </section>
+
+      <section id="proyecto" class="section reveal">
+        <div class="section-head">
+          <div>
+            <h2>Qué hace el proyecto</h2>
+            <p>
+              Dolarito funciona como una billetera virtual orientada al manejo de dinero entre pesos argentinos y dólares estadounidenses.
+              El sistema está diseñado para facilitar la operación diaria con una experiencia simple, rápida y con lógica de negocio clara.
+            </p>
+          </div>
+        </div>
+        <div class="cards-grid">
+          <article class="section-card span-5">
+            <div class="chip">Funcionalidad principal</div>
+            <h3>Operaciones financieras desde una única interfaz</h3>
+            <p style="color: var(--muted); line-height: 1.7;">
+              El producto concentra las acciones esenciales del usuario: autenticarse, consultar saldos, revisar movimientos, crear transacciones y administrar su perfil.
+              Esto reduce fricción y organiza el flujo de trabajo dentro de la plataforma.
+            </p>
+            <div class="tag-row">
+              <span class="tag">Login y refresh token</span>
+              <span class="tag">Billetera ARS/USD</span>
+              <span class="tag">Historial de transacciones</span>
+              <span class="tag">Cambio de moneda</span>
+            </div>
+          </article>
+          <article class="section-card span-7">
+            <div class="chip">Arquitectura de referencia</div>
+            <h3>Frontend y backend separados, pero conectados por API</h3>
+            <div class="stack">
+              <div class="stack-item">
+                <span class="stack-bullet"></span>
+                <div>
+                  <strong>Frontend</strong>
+                  <p>Vue 3 con TypeScript, Vite, Pinia, Vue Router y componentes reutilizables para una interfaz moderna.</p>
+                </div>
+              </div>
+              <div class="stack-item">
+                <span class="stack-bullet"></span>
+                <div>
+                  <strong>Backend</strong>
+                  <p>ASP.NET Core con controladores, servicios, JWT, CORS, rate limiting, Swagger y persistencia en SQL Server.</p>
+                </div>
+              </div>
+              <div class="stack-item">
+                <span class="stack-bullet"></span>
+                <div>
+                  <strong>Integración</strong>
+                  <p>El consumo de API permite separar responsabilidades, escalar por capas y mantener claridad en la evolución del producto.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tecnologias" class="section reveal">
+        <div class="section-head">
+          <div>
+            <h2>Tecnologías usadas</h2>
+            <p>La combinación elegida busca equilibrio entre velocidad de desarrollo, mantenibilidad y capacidad de crecimiento.</p>
+          </div>
+        </div>
+        <div class="cards-grid">
+          <article class="section-card span-4">
+            <div class="chip">Frontend</div>
+            <h3>Interfaz y experiencia</h3>
+            <p style="color: var(--muted); line-height: 1.7;">Vue 3, TypeScript, Composition API, Tailwind CSS y Vue Router permiten una UI reactiva, tipada y modular.</p>
+          </article>
+          <article class="section-card span-4">
+            <div class="chip">Estado y datos</div>
+            <h3>Gestión del flujo</h3>
+            <p style="color: var(--muted); line-height: 1.7;">Pinia centraliza el estado, Axios consume servicios y Toastification aporta feedback inmediato para acciones del usuario.</p>
+          </article>
+          <article class="section-card span-4">
+            <div class="chip">Backend</div>
+            <h3>Lógica de negocio</h3>
+            <p style="color: var(--muted); line-height: 1.7;">ASP.NET Core, Entity Framework, SQL Server, JWT y servicios por dominio sostienen autenticación y transacciones.</p>
+          </article>
+          <article class="section-card span-6">
+            <div class="chip">Infraestructura</div>
+            <h3>Preparado para despliegue</h3>
+            <p style="color: var(--muted); line-height: 1.7;">
+              El proyecto incluye Docker, Docker Compose y archivos de despliegue para AWS, lo que facilita pruebas locales y publicación en entornos administrados.
+            </p>
+          </article>
+          <article class="section-card span-6">
+            <div class="chip">Visibilidad</div>
+            <h3>Documentación y observabilidad</h3>
+            <p style="color: var(--muted); line-height: 1.7;">
+              Swagger documenta la API, mientras que el backend aplica políticas de seguridad y control de acceso que hacen más predecible el comportamiento del sistema.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="mejoras" class="section reveal">
+        <div class="section-head">
+          <div>
+            <h2>Mejoras que se están haciendo</h2>
+            <p>Esta sección resume la evolución natural del proyecto y las prioridades que normalmente se refuerzan en una plataforma así.</p>
+          </div>
+        </div>
+        <div class="cards-grid">
+          <article class="section-card span-7">
+            <div class="chip">Evolución del producto</div>
+            <h3>Optimización del flujo visual y funcional</h3>
+            <div class="stack">
+              <div class="stack-item">
+                <span class="stack-bullet"></span>
+                <div>
+                  <strong>UX más clara</strong>
+                  <p>Mejor jerarquía visual, mensajes más directos y navegación más intuitiva.</p>
+                </div>
+              </div>
+              <div class="stack-item">
+                <span class="stack-bullet"></span>
+                <div>
+                  <strong>Seguridad reforzada</strong>
+                  <p>Tokens, refresh, validaciones y control de acceso siguen siendo parte del foco técnico.</p>
+                </div>
+              </div>
+              <div class="stack-item">
+                <span class="stack-bullet"></span>
+                <div>
+                  <strong>Mejor experiencia móvil</strong>
+                  <p>Adaptación de componentes y lectura optimizada para pantallas pequeñas.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="section-card span-5">
+            <div class="chip">Prioridades técnicas</div>
+            <h3>Qué suele seguir después</h3>
+            <div class="tag-row">
+              <span class="tag">Monitoreo y logs</span>
+              <span class="tag">Más validaciones</span>
+              <span class="tag">Refactor por módulos</span>
+              <span class="tag">Analítica de uso</span>
+              <span class="tag">Pruebas automatizadas</span>
+            </div>
+            <p style="color: var(--muted); line-height: 1.7; margin-top: 16px;">
+              El objetivo es que el proyecto no solo funcione, sino que también sea fácil de mantener, probar y escalar con nuevas necesidades de negocio.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="cronologia" class="section reveal">
+        <div class="section-head">
+          <div>
+            <h2>Cronología del proyecto</h2>
+            <p>Una vista rápida del tipo de avance que suele tener un producto como Dolarito desde su base hasta su madurez.</p>
+          </div>
+        </div>
+        <div class="timeline">
+          <article class="timeline-item">
+            <h3>1. Base funcional</h3>
+            <p>Se definieron autenticación, usuarios, transacciones y la lógica central de billetera entre ARS y USD.</p>
+          </article>
+          <article class="timeline-item">
+            <h3>2. Experiencia de uso</h3>
+            <p>Se integró un frontend moderno con navegación por rutas, componentes reutilizables y retroalimentación visual.</p>
+          </article>
+          <article class="timeline-item">
+            <h3>3. Preparación para crecimiento</h3>
+            <p>Se sumaron prácticas de seguridad, documentación de API, despliegue con contenedores y una base lista para seguir evolucionando.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="footer-cta reveal">
+        <div>
+          <h2 style="font-size: clamp(1.5rem, 3vw, 2.2rem);">Una presentación clara para mostrar el valor del proyecto</h2>
+          <p>
+            Esta página funciona de forma independiente y explica el proyecto con una estética más dinámica, sin modificar el frontend existente.
+            Puedes usarla como portada, entrega académica o presentación técnica.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="#top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;">Volver arriba</a>
+      </section>
+
+      <div class="footer-note">Hecha como página separada de referencia para presentar Dolarito con un estilo visual más fuerte y moderno.</div>
+    </main>
+  </div>
+
+  <script>
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.15 });
+
+    revealElements.forEach((element) => revealObserver.observe(element));
+
+    const counters = document.querySelectorAll('[data-count]');
+    const countObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const target = entry.target;
+        const finalValue = Number(target.getAttribute('data-count') || 0);
+        let current = 0;
+        const duration = 1300;
+        const stepTime = 16;
+        const steps = Math.max(1, Math.round(duration / stepTime));
+        const increment = finalValue / steps;
+
+        const tick = () => {
+          current += increment;
+          if (current < finalValue) {
+            target.textContent = Math.round(current).toString();
+            requestAnimationFrame(tick);
+          } else {
+            target.textContent = finalValue.toString();
+          }
+        };
+
+        requestAnimationFrame(tick);
+        countObserver.unobserve(target);
+      }
+    }, { threshold: 0.5 });
+
+    counters.forEach((counter) => countObserver.observe(counter));
+  </script>
+</body>
+</html>
